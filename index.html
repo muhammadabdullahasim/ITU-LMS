@@ -1,1 +1,82 @@
-<h1>ITU LMS</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITU LMS — Information Technology University</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">ITU <span>LMS</span></div>
+    <nav id="navLinks">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="courses">Courses</button>
+      <button class="nav-btn" data-view="assignments">Assignments</button>
+      <button class="nav-btn" data-view="auth">Login</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Auth Section -->
+    <section id="auth-view" class="view hidden">
+      <div class="card auth-card">
+        <h2 id="authTitle">Sign in to ITU LMS</h2>
+        <form id="authForm">
+          <label for="email">ITU Email</label>
+          <input type="email" id="email" placeholder="bsce24001@itu.edu.pk" required />
+
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required />
+
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+        <p id="authStatus" class="status-text"></p>
+      </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard-view" class="view">
+      <h1>Welcome to ITU Learning Management System</h1>
+      <p class="subtitle">Fall / Spring Semester Portal — CS150 Web Project</p>
+
+      <div class="grid-3">
+        <div class="card stat-card">
+          <h3>Enrolled Courses</h3>
+          <p class="stat-number" id="courseCount">3</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Pending Assignments</h3>
+          <p class="stat-number" id="assignmentCount">2</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Portal Status</h3>
+          <p class="stat-badge" id="userBadge">Guest Mode</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses-view" class="view hidden">
+      <div class="section-header">
+        <h2>My Courses</h2>
+        <form id="addCourseForm" class="inline-form">
+          <input type="text" id="courseCode" placeholder="CS150" required />
+          <input type="text" id="courseTitle" placeholder="Course Title" required />
+          <button type="submit" class="btn-primary">Add Course</button>
+        </form>
+      </div>
+      <div id="courseList" class="grid-3"></div>
+    </section>
+
+    <!-- Assignments Section -->
+    <section id="assignments-view" class="view hidden">
+      <h2>Assignments & Deadlines</h2>
+      <div id="assignmentList" class="stack"></div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
