@@ -1,21 +1,98 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  where,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// Replace placeholder values with your actual web app config from Firebase Console
 const firebaseConfig = {
-  apiKey: "AIzaSyCijbmIripD07dxG_s9olaW2mgotNaRAbk",
+  apiKey: "YOUR_API_KEY",
   authDomain: "itu-lms-d354e.firebaseapp.com",
   projectId: "itu-lms-d354e",
   storageBucket: "itu-lms-d354e.firebasestorage.app",
-  messagingSenderId: "882411438293",
-  appId: "1:882411438293:web:b3553fa0fb7929d160625c",
-  measurementId: "G-98QCT0Y5WB"
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// --- DOM Elements ---
+const navButtons = document.querySelectorAll(".nav-btn");
+const views = document.querySelectorAll(".view");
+
+const authForm = document.getElementById("authForm");
+const authStatus = document.getElementById("authStatus");
+const userBadge = document.getElementById("userBadge");
+const courseCountEl = document.getElementById("courseCount");
+const assignmentCountEl = document.getElementById("assignmentCount");
+const courseListEl = document.getElementById("courseList");
+const assignmentListEl = document.getElementById("assignmentList");
+const addCourseForm = document.getElementById("addCourseForm");
+
+// --- Navigation View Switching ---
+function showView(viewName) {
+  views.forEach((view) => {
+    view.classList.toggle("hidden", view.id !== `${viewName}-view`);
+  });
+
+  navButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === viewName);
+  });
+}
+
+navButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetView = btn.dataset.view;
+    if (targetView) {
+      showView(targetView);
+    }
+  });
+});
+
+// --- Firestore Load & Render ---
+async function loadUserData(user) {
+  if (!user) {
+    if (userBadge) userBadge.textContent = "Guest Mode";
+    if (courseListEl) courseListEl.innerHTML = "";
+    if (assignmentListEl) assignmentListEl.innerHTML = "";
+    return;
+  }
+
+  if (userBadge) userBadge.textContent = user.email;
+
+  try {
+    const coursesSnap = await getDocs(
+      query(collection(db, "courses"), where("uid", "==", user.uid))
+    );
+
+    if (courseListEl) {
+      courseListEl.innerHTML = "";
+      coursesSnap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const codeEl = document.createElement("h3");
+        codeEl.textContent = data.code || "";
+
+        const titleEl = document.createElement("p");
+        titleEl.textContent = data.title || "";
+
+        card.append(codeEl, titleEl);
+        courseListEl.appendChild(card);
+      });
+      
